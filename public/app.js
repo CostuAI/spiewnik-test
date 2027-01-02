@@ -569,16 +569,9 @@ let previewTimer = null, previewSeq = 0;
 function configureEditorMode() {
   if (!staticMode) return;
   $('passwordTitle').textContent = 'Podaj token GitHub';
-  $('passwordIntro').textContent = `Edytor zapisuje zmianę bezpośrednio w repozytorium ${repoSlug} na GitHubie. Podaj swój token, aby otworzyć plik.`;
   $('passwordLabel').textContent = 'Token GitHub (fine-grained)';
   $('editorPassword').setAttribute('aria-label', 'Token GitHub');
   $('editorPassword').placeholder = 'github_pat_…';
-  const help = $('tokenHelp'); help.replaceChildren();
-  const link = element('a', '', 'Utwórz fine-grained token');
-  link.href = 'https://github.com/settings/personal-access-tokens/new';
-  link.target = '_blank'; link.rel = 'noopener noreferrer';
-  help.append('Potrzebujesz tokenu? ', link, ` z dostępem tylko do repozytorium ${repoSlug} i uprawnieniem „Contents: Read and write”. Token jest pamiętany tylko do zamknięcia tej karty.`);
-  help.hidden = false;
 }
 configureEditorMode();
 function setEditorStatus(text, kind = '') {

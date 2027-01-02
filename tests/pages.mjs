@@ -136,10 +136,10 @@ try {
   await page.locator('#editSong').click();
   await page.waitForSelector('#passwordDialog[open]');
   assert.equal(await page.locator('#passwordTitle').innerText(), 'Podaj token GitHub');
-  assert.match(await page.locator('#passwordIntro').innerText(), /CostuAI\/spiewnik/);
+  assert.equal(await page.locator('#passwordIntro, #tokenHelp').count(), 0, 'logowanie bez opisów — tylko pole z podpowiedzią');
+  assert.equal(await page.locator('.editor-help').count(), 1, 'pomoc do Markdown w edytorze zostaje');
+  assert.equal(await page.locator('#editorPassword').getAttribute('placeholder'), 'github_pat_…');
   assert.equal(await page.locator('#passwordLabel').innerText(), 'Token GitHub (fine-grained)');
-  assert.equal(await page.locator('#tokenHelp').isVisible(), true);
-  assert.match(await page.locator('#tokenHelp a').getAttribute('href'), /personal-access-tokens/);
   await page.locator('#editorPassword').fill('zly-token');
   await page.locator('#passwordSubmit').click();
   await page.waitForSelector('#passwordError:not([hidden])');
