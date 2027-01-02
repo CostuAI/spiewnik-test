@@ -1,4 +1,5 @@
-// Service worker PWA: zawsze najpierw sieć (świeże książki i katalog), a w razie braku internetu pamięć podręczna.
+// Service worker PWA: zawsze najpierw sieć z kontrolą świeżości (no-cache → 304, gdy bez zmian), a bez internetu pamięć podręczna.
+// Build GitHub Pages dopisuje wersję do nazwy pamięci i adresów plików.
 const CACHE = 'spiewnik-shell-v1';
 const SHELL = [
   './', './index.html', './style.css', './section-nav.css', './reader.css',
@@ -28,7 +29,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then(response => {
         if (response && response.ok && response.type === 'basic') {
           const copy = response.clone();
@@ -37,7 +38,7 @@ self.addEventListener('fetch', event => {
         return response;
       })
       .catch(async () => {
-        const cached = await caches.match(request);
+        const cached = await caches.match(request) || await caches.match(request, { ignoreSearch: true });
         if (cached) return cached;
         if (request.mode === 'navigate') {
           const shell = await caches.match(scopeUrl('./index.html'));

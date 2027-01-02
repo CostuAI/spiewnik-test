@@ -27,6 +27,18 @@ assert.equal(builtManifest.scope, './');
 assert.ok(builtManifest.icons.every(i => i.src.startsWith('./icon-') && i.type === 'image/png'));
 assert.ok((await readFile(path.join(siteDir, 'sw.js'), 'utf8')).includes("fetch"));
 assert.equal(await readFile(path.join(siteDir, '.nojekyll'), 'utf8'), '');
+// wersja w adresach: nowy index.html nigdy nie trafi na stary app.js z pamięci przeglądarki
+const builtHtml = await readFile(path.join(siteDir, 'index.html'), 'utf8');
+const refs = [...builtHtml.matchAll(/(?:href|src)="\.\/([\w.-]+\.(?:js|css))(\?v=\w+)?"/g)];
+assert.ok(refs.length >= 5 && refs.every(m => m[2]), `wszystkie skrypty i style z wersją: ${refs.map(m => m[0]).join(' ')}`);
+const version = refs[0][2];
+assert.ok(refs.every(m => m[2] === version), 'jedna wersja w całym buildzie');
+for (const file of ['app.js', 'editor.js']) {
+  const imports = [...(await readFile(path.join(siteDir, file), 'utf8')).matchAll(/from\s+'(\.\/[^']+)'/g)].map(m => m[1]);
+  assert.ok(imports.length && imports.every(i => i.endsWith(version)), `importy w ${file} z wersją: ${imports}`);
+}
+const builtSw = await readFile(path.join(siteDir, 'sw.js'), 'utf8');
+assert.ok(builtSw.includes(`'./app.js${version}'`) && builtSw.includes(`-${version.slice(3)}'`), 'service worker: pliki i pamięć w tej samej wersji');
 
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 let apiRequests = 0;
